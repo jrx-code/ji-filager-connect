@@ -1,0 +1,613 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ji-filager",
+    "version": "0.5.1",
+    "description": "The routes ji-filager serves. Every path is relative to the mount the host assigns."
+  },
+  "paths": {
+    "/status": {
+      "get": {
+        "operationId": "read-stock",
+        "summary": "The spool stock and the loaded spool",
+        "description": "The active spools Filager lists and the spool on the printer. Read only. An answer is kept for ten seconds.",
+        "responses": {
+          "200": {
+            "description": "The stock.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assign": {
+      "post": {
+        "operationId": "assign-spool",
+        "summary": "Put a spool on the printer",
+        "description": "Assigns the spool in Filager. Refused with 409 while the printer is busy or offline, when the loaded spool is not the expected one, and for an empty or archived spool. The host takes operate_resource on the module's instance before this is called.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Assignment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The spool is assigned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "The spool on the printer."
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "operationId": "read-catalog",
+        "summary": "The filament profiles and places",
+        "description": "What the management dialogs choose from.",
+        "responses": {
+          "200": {
+            "description": "The catalog.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spools": {
+      "post": {
+        "operationId": "add-spool",
+        "summary": "Add a spool",
+        "description": "A spool of an existing filament profile. Refused with 409 for a full place or a profile that is gone. The host takes operate_resource on the module's instance before this is called.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSpool"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new spool.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spool"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spools/remove": {
+      "post": {
+        "operationId": "remove-spool",
+        "summary": "Remove a spool",
+        "description": "Filager archives it, the built-in stock deletes it. Refused with 409 for the spool on the printer. The host takes operate_resource on the module's instance before this is called.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/One"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Removed, or already gone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/One"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spools/weight": {
+      "post": {
+        "operationId": "set-spool-weight",
+        "summary": "Correct the weight left",
+        "description": "Refused with 409 for the loaded spool during a print. The host takes operate_resource on the module's instance before this is called.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Weight"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The spool now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spool"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/filaments": {
+      "post": {
+        "operationId": "add-filament",
+        "summary": "Add a filament profile",
+        "description": "A new vendor is created. Refused with 409 for a duplicate. The host takes operate_resource on the module's instance before this is called.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFilament"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Filament"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/filaments/remove": {
+      "post": {
+        "operationId": "remove-filament",
+        "summary": "Remove a filament profile",
+        "description": "Refused with 409 while a spool uses it. The host takes operate_resource on the module's instance before this is called.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/One"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Removed, or already gone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/One"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Spool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The spool's id in Filager."
+          },
+          "name": {
+            "type": "string",
+            "description": "The filament's name."
+          },
+          "material": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The material."
+          },
+          "vendor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The manufacturer."
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One colour as RRGGBB."
+          },
+          "colors": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Several colours as RRGGBB, comma separated."
+          },
+          "remaining": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Grams left."
+          },
+          "initial": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Grams on a full spool."
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the spool is kept."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "material",
+          "vendor",
+          "color",
+          "colors",
+          "remaining",
+          "initial",
+          "location"
+        ]
+      },
+      "Printer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The printer's name in Filager."
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The state FilaBridge reports."
+          },
+          "spool_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The spool on the toolhead, or null for none."
+          },
+          "known": {
+            "type": "boolean",
+            "description": "False when Filager could not ask FilaBridge."
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "spool_id",
+          "known"
+        ]
+      },
+      "Stock": {
+        "type": "object",
+        "properties": {
+          "printer": {
+            "$ref": "#/components/schemas/Printer"
+          },
+          "spools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Spool"
+            },
+            "description": "The active spools."
+          },
+          "connect_printer": {
+            "type": "string",
+            "description": "The printer setting. Empty means every printer."
+          },
+          "filager_url": {
+            "type": "string",
+            "description": "Where a person opens a spool in Filager. Empty for the built-in stock."
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "filager",
+              "builtin"
+            ],
+            "description": "Where the stock lives."
+          }
+        },
+        "required": [
+          "printer",
+          "spools",
+          "connect_printer",
+          "filager_url",
+          "backend"
+        ]
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The spool to load."
+          },
+          "expected": {
+            "type": "integer",
+            "description": "The spool the caller saw on the printer, 0 for none."
+          }
+        },
+        "required": [
+          "id",
+          "expected"
+        ]
+      },
+      "Filament": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The profile's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The filament's name."
+          },
+          "vendor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The manufacturer."
+          },
+          "material": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The material."
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One colour as RRGGBB."
+          },
+          "colors": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Several colours as RRGGBB, comma separated."
+          },
+          "weight": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Grams of filament on a full spool."
+          },
+          "spool_weight": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Grams of the empty spool."
+          },
+          "diameter": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Millimetres."
+          },
+          "density": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Grams per cubic centimetre."
+          },
+          "spools": {
+            "type": "integer",
+            "description": "How many spools use this profile. A used profile cannot be removed."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "vendor",
+          "material",
+          "color",
+          "colors",
+          "weight",
+          "spool_weight",
+          "diameter",
+          "density",
+          "spools"
+        ]
+      },
+      "Place": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "What a new spool sends as its location."
+          },
+          "name": {
+            "type": "string",
+            "description": "The place's name."
+          },
+          "free": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Room left, or null for a place without a set capacity."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "free"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "filaments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Filament"
+            }
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            }
+          }
+        },
+        "required": [
+          "filaments",
+          "places"
+        ]
+      },
+      "NewSpool": {
+        "type": "object",
+        "properties": {
+          "filament_id": {
+            "type": "integer",
+            "description": "The profile the spool is of."
+          },
+          "initial": {
+            "type": "number",
+            "description": "Grams on the full spool. Defaults to the profile's weight."
+          },
+          "remaining": {
+            "type": "number",
+            "description": "Grams left. Defaults to initial."
+          },
+          "location": {
+            "type": "string",
+            "description": "A place key, or free text."
+          }
+        },
+        "required": [
+          "filament_id"
+        ]
+      },
+      "Weight": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "Grams left, at most the initial weight."
+          }
+        },
+        "required": [
+          "id",
+          "remaining"
+        ]
+      },
+      "NewFilament": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "description": "RRGGBB, several comma separated."
+          },
+          "diameter": {
+            "type": "number"
+          },
+          "density": {
+            "type": "number"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "spool_weight": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "material"
+        ]
+      },
+      "One": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  }
+}

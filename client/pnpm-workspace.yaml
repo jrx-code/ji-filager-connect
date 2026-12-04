@@ -1,0 +1,4 @@
+packages:
+  - .
+enableGlobalVirtualStore: false
+autoInstallPeers: false
