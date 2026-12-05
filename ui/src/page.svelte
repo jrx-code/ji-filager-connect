@@ -31,6 +31,7 @@
     grouped,
     type Layout,
     layoutOf,
+    LOW_GRAMS,
     matching,
     type Order,
     type Spool,
@@ -228,11 +229,18 @@
   {/if}
 {/snippet}
 
-{#snippet choice(label: string, on: boolean, pick: () => void)}
+{#snippet choice(
+  label: string,
+  on: boolean,
+  pick: () => void,
+  hint?: string,
+)}
   <Button
     size="sm"
+    class="shrink-0"
     variant={on ? 'default' : 'secondary'}
     aria-pressed={on}
+    title={hint}
     onclick={pick}>{label}</Button
   >
 {/snippet}
@@ -269,14 +277,18 @@
           {t('ji-filager.page.loaded')}
         </h2>
         {#if loaded}
-          <SpoolRow
-            {stock}
-            spool={loaded}
-            large
-            place={false}
-            reel={layout === 'cards'}
-          />
-          <div class="flex justify-end">{@render spoolMenu(loaded)}</div>
+          <div class="flex min-w-0 items-center gap-2">
+            <div class="min-w-0 flex-1">
+              <SpoolRow
+                {stock}
+                spool={loaded}
+                large
+                place={false}
+                reel={layout === 'cards'}
+              />
+            </div>
+            {@render spoolMenu(loaded)}
+          </div>
         {:else}
           <p class="text-sm">
             {t(
@@ -301,7 +313,9 @@
         placeholder={t('ji-filager.page.search')}
         aria-label={t('ji-filager.page.search')}
       />
-      <div class="flex flex-wrap gap-2">
+      <div
+        class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
+      >
         {@render choice(t('ji-filager.page.all'), base === '', () => {
           base = '';
         })}
@@ -310,9 +324,16 @@
             base = base === one ? '' : one;
           })}
         {/each}
-        {@render choice(t('ji-filager.page.low'), low, () => {
-          low = !low;
-        })}
+        <span aria-hidden="true" class="w-px shrink-0 self-stretch bg-border"
+        ></span>
+        {@render choice(
+          t('ji-filager.page.low'),
+          low,
+          () => {
+            low = !low;
+          },
+          t('ji-filager.page.lowHint', { grams: LOW_GRAMS }),
+        )}
       </div>
       <div class="flex flex-wrap items-center gap-2">
         {#each orders as one (one.value)}
@@ -363,10 +384,14 @@
               {/each}
             </div>
           {:else}
-            <div class="grid gap-x-6 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-x-6 lg:grid-cols-2">
               {#each group.spools as spool (spool.id)}
-                <div class="flex items-center gap-2">
-                  <div class="min-w-0 flex-1">
+                <!-- On a phone the buttons take a line of their own, so the name
+                     keeps the width. -->
+                <div
+                  class="flex min-w-0 flex-wrap items-center justify-end gap-x-2 sm:flex-nowrap"
+                >
+                  <div class="min-w-0 basis-full sm:flex-1 sm:basis-auto">
                     <SpoolRow {stock} {spool} {place} />
                   </div>
                   {@render assignButton(spool)}

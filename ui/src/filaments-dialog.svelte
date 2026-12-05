@@ -194,11 +194,10 @@
             <span class="whitespace-nowrap text-muted-foreground"
               >{t('ji-filager.page.count', { count: one.spools })}</span
             >
-            <Button
+            {#if one.spools === 0}<Button
               size="sm"
               variant="ghost"
-              disabled={busy || one.spools > 0}
-              title={one.spools > 0 ? t('ji-filager.reason.inUse') : undefined}
+              disabled={busy}
               aria-label={t('ji-filager.manage.removeFilamentLabel', {
                 name: label(one),
               })}
@@ -206,7 +205,7 @@
               >{removing === one.id
                 ? '…'
                 : t('ji-filager.manage.remove')}</Button
-            >
+            >{/if}
           </li>
         {/each}
       </ul>
@@ -238,7 +237,8 @@
               <Input
                 id="{uid}-color"
                 maxlength={80}
-                placeholder={t('ji-filager.manage.colorHint')}
+                placeholder={t('ji-filager.manage.colorPlaceholder')}
+                aria-describedby="{uid}-color-note"
                 value={form.color}
                 oninput={(event: Event) =>
                   (form.color = (
@@ -247,6 +247,9 @@
               />
             </div>
           </div>
+          <p id="{uid}-color-note" class="text-xs text-muted-foreground">
+            {t('ji-filager.manage.colorHint')}
+          </p>
         </div>
         {@render field('weight', 'decimal')}
         {@render field('spool_weight', 'decimal')}

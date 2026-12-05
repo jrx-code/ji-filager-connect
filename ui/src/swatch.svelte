@@ -15,7 +15,7 @@
 <span
   aria-hidden="true"
   class={[
-    'inline-block shrink-0 rounded-full border border-border',
+    'inline-block shrink-0 rounded-full border border-muted-foreground/40',
     !known && 'border-dashed',
     size,
   ]}

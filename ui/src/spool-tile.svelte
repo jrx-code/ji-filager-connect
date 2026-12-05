@@ -37,7 +37,9 @@
     class="flex w-full min-w-0 flex-col items-center gap-1 rounded-sm p-1 hover:bg-secondary"
   >
     <SpoolReel {spool} class="size-24" />
-    <span class="w-full truncate font-bold">{spool.name}</span>
+    <span class="line-clamp-2 min-h-10 w-full font-bold break-words"
+      >{spool.name}</span
+    >
     <span class="w-full truncate text-muted-foreground"
       >#{spool.id}{details ? ` · ${details}` : ''}</span
     >

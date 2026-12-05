@@ -3,6 +3,12 @@
 ## 0.5.2
 
 - Every write route (assign, add and remove a spool, correct a weight, add and remove a filament profile) refuses a request without a signed-in person (`NO_PRINCIPAL`, 401) before it reads the body or changes the stock, on top of the host's own check.
+- Phone: the Rows view no longer runs past the screen; Load and the spool menu take a line of their own, so the name keeps the width.
+- Names: the spool number always shows; the loaded spool and the tiles wrap a long name to two lines.
+- One wording for weights: "Filament on a full spool (g)", "Filament left (g)"; the list shows "Left (g)" and "Left (%)".
+- "Running out" stands apart from the materials and says its threshold (under 200 g); on a phone the material chips scroll in one line.
+- Filaments: a profile in use shows its spools and no dead Remove; the colour format is written under the field.
+- Light colours get a visible edge.
 - The manifest declares the browser link to a spool in Filager (`egress` from `ui` to `filager_url`).
 - The Add spool dialog no longer uses a variable named `location`, which the Marketplace review read as a navigation.
 

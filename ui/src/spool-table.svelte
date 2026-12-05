@@ -47,7 +47,7 @@
         >
       {/if}
       <TableHead class="w-24 text-right">{t('ji-filager.list.left')}</TableHead>
-      <TableHead class="hidden w-20 text-right md:table-cell"
+      <TableHead class="hidden w-24 text-right md:table-cell"
         >{t('ji-filager.list.share')}</TableHead
       >
       <TableHead class="w-36"

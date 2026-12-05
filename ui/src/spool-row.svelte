@@ -49,10 +49,17 @@
     <Swatch {spool} class={large ? 'size-10' : 'size-6'} />
   {/if}
   <span class="flex min-w-0 flex-1 flex-col">
-    <span class={['truncate', large && 'text-base font-bold']}>
-      {spool.name}
-      <span class="text-muted-foreground">#{spool.id}</span>
-    </span>
+    {#if large}
+      <span class="line-clamp-2 text-base font-bold break-words">
+        {spool.name}
+        <span class="text-muted-foreground">#{spool.id}</span>
+      </span>
+    {:else}
+      <span class="flex min-w-0 items-baseline gap-1">
+        <span class="truncate">{spool.name}</span>
+        <span class="shrink-0 text-muted-foreground">#{spool.id}</span>
+      </span>
+    {/if}
     <span class="truncate text-muted-foreground">{details}</span>
   </span>
   <span class="flex w-20 shrink-0 flex-col items-end gap-1">
