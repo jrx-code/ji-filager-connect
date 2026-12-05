@@ -14,7 +14,7 @@ func serve(t *testing.T, b backend, method, path, body string) *httptest.Respons
 	t.Helper()
 
 	recorder := httptest.NewRecorder()
-	routes(func() backend { return b }).ServeHTTP(recorder, httptest.NewRequest(method, path, strings.NewReader(body)))
+	routes(func() backend { return b }).ServeHTTP(recorder, hosted(t, method, path, body, "tester"))
 
 	return recorder
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -8,6 +9,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/prusa3d/prusa-connect/sdk/routesapi"
 )
 
 const stockAnswer = `{"printer":{"name":"P","state":"IDLE","spool_id":1,"known":true},"spools":[{"id":1,"name":"Black","remaining":120.5}]}`
@@ -148,7 +151,11 @@ func TestTheManifestAgreesWithTheCode(t *testing.T) {
 
 func post(f *filager, body string) *httptest.ResponseRecorder {
 	recorder := httptest.NewRecorder()
-	routes(func() backend { return f }).ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/assign", strings.NewReader(body)))
+	request, err := routesapi.Request{Method: http.MethodPost, Path: "/assign", Body: []byte(body), Principal: "tester"}.HTTP(context.Background())
+	if err != nil {
+		panic(err)
+	}
+	routes(func() backend { return f }).ServeHTTP(recorder, request)
 
 	return recorder
 }
@@ -214,6 +221,51 @@ func TestABadAssignmentNeverReachesFilager(t *testing.T) {
 	for _, body := range []string{``, `{}`, `{"id":2}`, `{"id":0,"expected":1}`, `{"id":2,"expected":-1}`, `{"id":"2","expected":1}`} {
 		if got := code(t, post(f, body)); got != BadAssignment.Code().String() {
 			t.Errorf("%s: got %s", body, got)
+		}
+	}
+}
+
+// hosted builds a request as the host hands it to the module, with the
+// principal the host authorized; an empty principal is a request that did not
+// come through the host.
+func hosted(t *testing.T, method, path, body, principal string) *http.Request {
+	t.Helper()
+
+	request, err := routesapi.Request{Method: method, Path: path, Body: []byte(body), Principal: principal}.HTTP(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return request
+}
+
+func TestEveryWriteRouteRefusesARequestWithoutAPrincipal(t *testing.T) {
+	writes := map[string]string{
+		"/assign":           `{"id":2,"expected":0}`,
+		"/spools":           `{"filament_id":1}`,
+		"/spools/remove":    `{"id":1}`,
+		"/spools/weight":    `{"id":1,"remaining":100}`,
+		"/filaments":        `{"name":"x","material":"PLA"}`,
+		"/filaments/remove": `{"id":1}`,
+	}
+	for path, body := range writes {
+		for _, principal := range []string{"", "tester"} {
+			b := newBuiltin(t.TempDir(), "")
+			calls := 0
+			recorder := httptest.NewRecorder()
+			routes(func() backend { calls++; return b }).ServeHTTP(recorder, hosted(t, http.MethodPost, path, body, principal))
+
+			if principal == "" {
+				if got := code(t, recorder); got != NoPrincipal.Code().String() || recorder.Code != http.StatusUnauthorized {
+					t.Errorf("%s without a principal: %d %s", path, recorder.Code, got)
+				}
+				if calls != 0 {
+					t.Errorf("%s without a principal reached the backend", path)
+				}
+			} else if calls == 0 {
+				// positive control: the same request with a principal gets past the guard
+				t.Errorf("%s with a principal never reached the backend", path)
+			}
 		}
 	}
 }

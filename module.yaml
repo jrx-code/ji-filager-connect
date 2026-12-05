@@ -5,7 +5,7 @@ title: JI-Filager
 summary: Filament spool stock with the spool on the printer and a filament check in the print dialog. Adds and removes spools and filament profiles. Works with Filager or on its own, with the stock kept in Prusa Connect.
 codeowner: JI ENGINEERING
 kind: sink
-version: 0.5.1
+version: 0.5.2
 license: MIT
 contract_major: 1
 openapi: openapi.json

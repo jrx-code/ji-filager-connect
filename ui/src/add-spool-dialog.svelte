@@ -132,15 +132,16 @@
     sending = true;
     problem = undefined;
     try {
-      let location: string | undefined = place;
-      if (place === OTHER) location = newPlace.trim();
-      if (place === NONE) location = undefined;
+      // Not named location: the name reads as the browser's own location.
+      let where: string | undefined = place;
+      if (place === OTHER) where = newPlace.trim();
+      if (place === NONE) where = undefined;
       const body: NewSpool = { filament_id: chosen.id };
       if (typedNumber(initial) !== undefined && full !== undefined)
         body.initial = full;
       if (typedNumber(remaining) !== undefined && left !== undefined)
         body.remaining = left;
-      if (location !== undefined) body.location = location;
+      if (where !== undefined) body.location = where;
       const made = await store.addSpool(body);
       toast.success(
         t('ji-filager.manage.spoolAdded', { name: made.name, id: made.id }),

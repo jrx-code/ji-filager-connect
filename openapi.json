@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ji-filager",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "description": "The routes ji-filager serves. Every path is relative to the mount the host assigns."
   },
   "paths": {

@@ -27,7 +27,7 @@ import (
 
 const (
 	name    = "ji-filager"
-	release = extension.Version("0.5.1")
+	release = extension.Version("0.5.2")
 
 	statusPath = "/api/connect/v1/status"
 	assignPath = "/api/connect/v1/assign"
@@ -227,6 +227,18 @@ func methods(held *app) wirerpc.Methods {
 	}
 }
 
+// authorized refuses a change the host did not pass on with a principal. Every
+// write route calls it first, before it reads the body or touches the stock.
+func authorized(w http.ResponseWriter, r *http.Request) bool {
+	if routesapi.PrincipalOf(r) == "" {
+		refuse(w, r, NoPrincipal.New("no signed-in person came with this change"))
+
+		return false
+	}
+
+	return true
+}
+
 const requestLimit = 4096
 
 // decode reads a JSON body into wanted, refusing a large or malformed one.
@@ -287,6 +299,10 @@ func routes(current func() backend) http.Handler {
 	})
 
 	mux.HandleFunc("POST /assign", func(w http.ResponseWriter, r *http.Request) {
+		if !authorized(w, r) {
+			return
+		}
+
 		var wanted Assignment
 		if err := json.NewDecoder(io.LimitReader(r.Body, requestLimit)).Decode(&wanted); err != nil || wanted.ID <= 0 || wanted.Expected == nil || *wanted.Expected < 0 {
 			refuse(w, r, BadAssignment.New("id and expected must be spool numbers"))
@@ -313,6 +329,10 @@ func routes(current func() backend) http.Handler {
 	})
 
 	mux.HandleFunc("POST /spools", func(w http.ResponseWriter, r *http.Request) {
+		if !authorized(w, r) {
+			return
+		}
+
 		var sent NewSpool
 		if !decode(w, r, &sent) {
 			return
@@ -330,6 +350,10 @@ func routes(current func() backend) http.Handler {
 	})
 
 	mux.HandleFunc("POST /spools/remove", func(w http.ResponseWriter, r *http.Request) {
+		if !authorized(w, r) {
+			return
+		}
+
 		var sent One
 		if !decode(w, r, &sent) {
 			return
@@ -351,6 +375,10 @@ func routes(current func() backend) http.Handler {
 	})
 
 	mux.HandleFunc("POST /spools/weight", func(w http.ResponseWriter, r *http.Request) {
+		if !authorized(w, r) {
+			return
+		}
+
 		var sent Weight
 		if !decode(w, r, &sent) {
 			return
@@ -373,6 +401,10 @@ func routes(current func() backend) http.Handler {
 	})
 
 	mux.HandleFunc("POST /filaments", func(w http.ResponseWriter, r *http.Request) {
+		if !authorized(w, r) {
+			return
+		}
+
 		var sent NewFilament
 		if !decode(w, r, &sent) {
 			return
@@ -390,6 +422,10 @@ func routes(current func() backend) http.Handler {
 	})
 
 	mux.HandleFunc("POST /filaments/remove", func(w http.ResponseWriter, r *http.Request) {
+		if !authorized(w, r) {
+			return
+		}
+
 		var sent One
 		if !decode(w, r, &sent) {
 			return

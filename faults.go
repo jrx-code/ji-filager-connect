@@ -48,6 +48,16 @@ var (
 		fault.ShowDetail,
 	))
 
+	// NoPrincipal is a change that did not come through the host with a signed-in
+	// person. The host already checks the route; the handler checks again so no
+	// write runs on a request the host did not authorize.
+	NoPrincipal = fault.Register(faultDomain, "NO_PRINCIPAL", http.StatusUnauthorized, fault.Document(
+		"The request names no signed-in person",
+		"Send the change through Prusa Connect while signed in.",
+		fault.RetryNever,
+		fault.ShowDetail,
+	))
+
 	// BadAssignment is a body that names no spool.
 	BadAssignment = fault.Register(faultDomain, "BAD_ASSIGNMENT", http.StatusBadRequest, fault.Document(
 		"The assignment is not valid",

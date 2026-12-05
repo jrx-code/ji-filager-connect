@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- Every write route (assign, add and remove a spool, correct a weight, add and remove a filament profile) refuses a request without a signed-in person (`NO_PRINCIPAL`, 401) before it reads the body or changes the stock, on top of the host's own check.
+- The Add spool dialog no longer uses a variable named `location`, which the Marketplace review read as a navigation.
+
 ## 0.5.1
 
 - Package the extension for Prusa Plugin Marketplace on x86-64 and 64-bit ARM Linux.
