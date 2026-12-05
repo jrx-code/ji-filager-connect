@@ -35,6 +35,11 @@ egress:
     from: process
     why: Reads the spool stock from Filager and assigns a spool to the printer.
     sends: The Filager token, spool and filament profile data, and updates to the assigned spool. No print files.
+  - option: filager_url
+    ports: [80, 443, 8080]
+    from: ui
+    why: A spool in the list links to its page in Filager, opened in a new tab when the operator clicks it.
+    sends: The spool number in the address. No token and no print files.
 
 needs:
   # The built-in stock (stock.json) lives here. Filager mode does not touch it.

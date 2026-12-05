@@ -239,17 +239,61 @@ func hosted(t *testing.T, method, path, body, principal string) *http.Request {
 	return request
 }
 
-func TestEveryWriteRouteRefusesARequestWithoutAPrincipal(t *testing.T) {
-	writes := map[string]string{
-		"/assign":           `{"id":2,"expected":0}`,
-		"/spools":           `{"filament_id":1}`,
-		"/spools/remove":    `{"id":1}`,
-		"/spools/weight":    `{"id":1,"remaining":100}`,
-		"/filaments":        `{"name":"x","material":"PLA"}`,
-		"/filaments/remove": `{"id":1}`,
+// writeBodies is a valid body for each write route. The routes come from
+// openapi.json, so a new write route without a body here fails the test.
+var writeBodies = map[string]string{ //nolint:gochecknoglobals // test table.
+	"/assign":           `{"id":2,"expected":0}`,
+	"/spools":           `{"filament_id":1}`,
+	"/spools/remove":    `{"id":1}`,
+	"/spools/weight":    `{"id":1,"remaining":100}`,
+	"/filaments":        `{"name":"x","material":"PLA"}`,
+	"/filaments/remove": `{"id":1}`,
+}
+
+// writeRoutes is every path openapi.json documents with a method other than GET.
+func writeRoutes(t *testing.T) []string {
+	t.Helper()
+
+	var doc struct {
+		Paths map[string]map[string]json.RawMessage `json:"paths"`
 	}
-	for path, body := range writes {
-		for _, principal := range []string{"", "tester"} {
+	if err := json.Unmarshal(openAPI, &doc); err != nil {
+		t.Fatal(err)
+	}
+
+	var out []string
+	for path, methods := range doc.Paths {
+		for method := range methods {
+			if method != "get" {
+				out = append(out, path)
+
+				break
+			}
+		}
+	}
+
+	if len(out) == 0 {
+		t.Fatal("openapi.json documents no write route")
+	}
+
+	return out
+}
+
+func TestEveryWriteRouteRefusesARequestWithoutAPrincipal(t *testing.T) {
+	routesSeen := writeRoutes(t)
+	if len(routesSeen) != len(writeBodies) {
+		t.Errorf("openapi.json has %d write routes, the test knows %d", len(routesSeen), len(writeBodies))
+	}
+
+	for _, path := range routesSeen {
+		body, known := writeBodies[path]
+		if !known {
+			t.Errorf("%s is a write route with no body in writeBodies", path)
+
+			continue
+		}
+
+		for _, principal := range []string{"", "user:operator"} {
 			b := newBuiltin(t.TempDir(), "")
 			calls := 0
 			recorder := httptest.NewRecorder()
@@ -262,9 +306,13 @@ func TestEveryWriteRouteRefusesARequestWithoutAPrincipal(t *testing.T) {
 				if calls != 0 {
 					t.Errorf("%s without a principal reached the backend", path)
 				}
-			} else if calls == 0 {
-				// positive control: the same request with a principal gets past the guard
-				t.Errorf("%s with a principal never reached the backend", path)
+
+				continue
+			}
+
+			// positive control: the same request with a principal gets past the guard
+			if calls == 0 || recorder.Code == http.StatusUnauthorized {
+				t.Errorf("%s with a principal: %d, backend calls %d", path, recorder.Code, calls)
 			}
 		}
 	}
