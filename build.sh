@@ -37,3 +37,5 @@ tar czf "$archive" --owner=0 --group=0 -C ui/dist checksums.txt "${files[@]}"
 tar tzf "$archive" >release/contents.txt
 grep -qx 'ui/index.js' release/contents.txt
 sha256sum "$archive"
+
+cp marketplace/cover.jpg release/cover.jpg

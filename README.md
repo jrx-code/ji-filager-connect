@@ -41,3 +41,12 @@ After a change to `openapi.json`, run in `.core`: `go run ./cmd/generate-client-
 Copy `release/ji-filager-<version>.tar.gz` to the server's `/tmp` volume and call `POST /api/v1/modules` with `module` `github.com/jrx-code/ji-filager-connect`, `version`, `from` (the path on the server), `approve: true` and, on the first install, `settings`. The archive must not hold a `./` entry.
 
 The Marketplace release is built and submitted by GitHub Actions when a GitHub release is published. A pre-release goes to the beta channel.
+
+## Marketplace artwork
+
+[Download the cover](marketplace/cover.jpg) (1280 × 800 JPEG). Local release builds
+copy it to `release/cover.jpg`. The release workflow also saves a
+`marketplace-cover` Actions artifact and attaches the image to published GitHub
+releases. The Prusa publisher does not submit listing images. Set the image
+separately in the author console and verify the card after review. Keep it
+outside the signed extension archive.

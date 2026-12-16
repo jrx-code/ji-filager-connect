@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- Supply dedicated Marketplace cover art with this release.
+
 ## 0.5.2
 
 - Every write route (assign, add and remove a spool, correct a weight, add and remove a filament profile) refuses a request without a signed-in person (`NO_PRINCIPAL`, 401) before it reads the body or changes the stock, on top of the host's own check.

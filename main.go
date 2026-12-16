@@ -27,7 +27,7 @@ import (
 
 const (
 	name    = "ji-filager"
-	release = extension.Version("0.5.2")
+	release = extension.Version("0.5.3")
 
 	statusPath = "/api/connect/v1/status"
 	assignPath = "/api/connect/v1/assign"
